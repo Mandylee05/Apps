@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방문 진료 앱 데모</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 믿음직한 의료 서비스, 실제 출시된 앱처럼
+   IDEA: 손에 든 휴대폰 한 대 — 눌러 보는 시제품
+   PICTURE: 가운데 휴대폰 화면 자체가 그림, 옆에 역할 전환·안내
+   COLOUR and TYPE: 앱 고유의 청록(#0f9f8c) + 경고 빨강, Noto Sans KR
+   LAYOUT: 넓으면 왼쪽 안내·오른쪽 휴대폰, 좁으면 휴대폰 화면을 꽉 채움 */
+:root{color-scheme:light dark;--bg:light-dark(#e8f2ef,#0e1716);--ink:light-dark(#17202a,#e7eeec);--mut:light-dark(#5d6b74,#9fb0ad);
+--teal:#0f9f8c;--teal2:#14b8a6;--tint:light-dark(#e1f4f0,#16302c);--red:#ef4444;--card:light-dark(#fff,#18211f);--app:light-dark(#f3f5f7,#101615);--line:light-dark(#e5e8ec,#26302e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start}
+.side h1{font-size:clamp(32px,4vw,46px);line-height:1.08;margin:0 0 14px;text-wrap:balance}
+.side p{color:var(--mut);margin:0 0 18px;max-width:52ch}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.roles button{padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;min-height:44px}
+.roles button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--teal);padding:4px 0 4px 12px}
+.flow{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:8px}
+.flow li{display:flex;gap:10px;font-size:15px}.flow b{color:var(--teal);flex:none;width:5.5em}
+.phone{width:400px;height:820px;border-radius:52px;background:#0c0f12;padding:12px;box-shadow:0 30px 60px -20px rgba(10,40,35,.45),inset 0 0 0 2px #2b3036;position:sticky;top:20px}
+.scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--app);display:flex;flex-direction:column}
+.stat{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:700}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.nav{flex:none;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 6px 14px}
+.nav button{flex:1;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--mut);min-height:52px}
+.nav button i{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
+.nav button.on{color:var(--ink);font-weight:700}.nav button.on i{background:var(--tint)}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero{background:linear-gradient(120deg,#0f9f8c,#14b8a6);color:#fff;padding:26px 24px 40px;border-radius:0 0 28px 28px;display:flex;justify-content:space-between}
+.hero h2{margin:0;font-size:24px;line-height:1.2}.hero p{margin:6px 0 0;opacity:.9;font-size:14px}
+.pad{padding:16px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.05);margin-bottom:14px}
+.up{margin-top:-24px}
+.lbl{font-size:13px;color:var(--mut);font-weight:500}
+.big{font-size:24px;font-weight:800;margin:4px 0}
+.live{background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
+.btn{width:100%;min-height:50px;border-radius:14px;font-weight:800;font-size:16px;display:flex;gap:8px;justify-content:center;align-items:center}
+.btn.red{background:var(--red);color:#fff}.btn.teal{background:var(--teal);color:#fff}
+.btn.line{border:1.5px solid var(--line);color:var(--teal);margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meta{font-size:14px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.svc{background:var(--card);border-radius:18px;padding:16px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.svc i{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--teal);display:grid;place-items:center;margin-bottom:10px}
+.svc b{display:block;font-size:17px}.svc span{font-size:13px;color:var(--mut)}
+.h3{font-size:18px;font-weight:800;margin:18px 2px 10px}
+.item{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.dt{width:56px;height:60px;border-radius:14px;background:var(--tint);color:var(--teal);display:grid;place-items:center;align-content:center;flex:none;font-size:12px}
+.dt b{font-size:22px;line-height:1}
+.item .t{flex:1}.item .t b{font-size:16px}.item .t div{font-size:13px;color:var(--mut)}
+.tag{font-size:11px;font-weight:700;color:var(--teal);background:var(--tint);padding:2px 8px;border-radius:999px;margin-left:6px}
+.st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--line);white-space:nowrap}
+.st.ing{background:#fde2e2;color:#dc2626}.st.ok{background:var(--tint);color:var(--teal)}
+.top{display:flex;align-items:center;gap:6px;padding:8px 10px;font-weight:800;font-size:18px}
+.top button{width:44px;height:44px;display:grid;place-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:left;font-weight:700}
+.seg button small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.seg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;font-size:14px}
+.cal span{font-size:12px;color:var(--mut);padding:4px 0}
+.cal button{height:40px;border-radius:50%;aspect-ratio:1;margin:auto}
+.cal button:disabled{color:var(--line);cursor:default}
+.cal button.sel{background:var(--teal);color:#fff;font-weight:800}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--teal)}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.times button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:40px;font-size:14px;font-weight:600}
+.times button.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.fld{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:16px;margin-bottom:10px}
+.addr{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;margin:-4px 0 10px}
+.addr button{display:block;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.addr button small{display:block;color:var(--mut);font-size:12px}
+.sum{position:sticky;bottom:0;background:var(--card);padding:14px 16px 16px;border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+.sum p{margin:0 0 10px;font-weight:700;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12px;color:var(--mut);margin-top:14px;position:relative}
+.steps div{display:grid;justify-items:center;gap:6px}
+.steps i{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;z-index:1}
+.steps .d i{background:var(--teal)}.steps .c i{background:var(--red)}.steps .c{color:var(--ink);font-weight:700}
+.alert{background:light-dark(#fff1f1,#2a1616);border-radius:20px;padding:18px;margin-bottom:14px}
+.alert h4{margin:0;color:var(--red);font-size:16px}.alert p{margin:4px 0 12px;font-size:14px;color:var(--mut)}
+.info div.r{display:flex;gap:12px;align-items:center;padding:7px 0}
+.info i{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--teal);display:grid;place-items:center;flex:none}
+.info small{display:block;color:var(--mut);font-size:12px}
+.msg{display:flex;gap:8px;margin:10px 0;align-items:flex-end}
+.msg .bb{background:var(--app);border:1px solid var(--line);border-radius:16px;padding:9px 12px;font-size:14px;max-width:78%}
+.msg.me{justify-content:flex-end}.msg.me .bb{background:var(--teal);color:#fff;border:0}
+.msg small{font-size:11px;color:var(--mut)}
+.send{display:flex;gap:8px;margin-top:10px}.send input{flex:1;margin:0}
+.send button{background:var(--teal);color:#fff;border-radius:14px;padding:0 16px;font-weight:700}
+.vid{background:#000;color:#fff;height:100%;display:flex;flex-direction:column}
+.vid .vh{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700}
+.vid canvas{width:100%;aspect-ratio:16/10;display:block;margin:auto 0}
+.vid .ctl{display:flex;gap:10px;justify-content:center;padding:18px}
+.vid .ctl button{background:#3a3f44;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600}
+.login{padding:40px 24px;text-align:center}
+.login h2{font-size:24px;margin:16px 0 4px}.login p{color:var(--mut);margin:0 0 30px;font-size:14px}
+.sns{display:grid;gap:10px;margin-bottom:22px}
+.sns button{min-height:50px;border-radius:12px;font-weight:700}
+.prof{display:flex;gap:16px;align-items:center}
+.av{width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;font-size:26px;font-weight:800;display:grid;place-items:center}
+.menu button{display:flex;width:100%;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--line)}
+.menu button:last-child{border:0;color:var(--red)}
+.adm{padding:14px;font-size:13px}
+.adm table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+.adm th,.adm td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.adm th{background:var(--app);font-weight:700;white-space:nowrap}.adm td:nth-child(3),.adm td:nth-child(4){white-space:nowrap}
+.adm select{border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);font-size:13px}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#17202a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.empty{text-align:center;color:var(--mut);padding:30px 0;font-size:14px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:24px}.phone{margin:0 auto;position:static}}
+@media(max-width:600px){.wrap{padding:0}.side{padding:20px 16px 0}.phone{width:100%;height:calc(100svh - 10px);border-radius:0;padding:0;box-shadow:none;background:none}.scr{border-radius:0}.stat{display:none}.flow{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="side">
+    <h1>집으로 오는 간호·진료, 손안에서 미리 보기</h1>
+    <p>보호자는 방문을 예약하고, 진료가 시작되면 의료진의 카메라 화면을 실시간으로 봅니다. 의료진은 일정을 확인하고 영상을 송출합니다. 휴대폰 화면을 직접 눌러 보세요.</p>
+    <div class="roles" role="group" aria-label="역할 선택">
+      <button data-role="login">로그인 화면</button>
+      <button data-role="guard" class="on">보호자</button>
+      <button data-role="nurse">간호사</button>
+      <button data-role="admin">관리 화면</button>
+    </div>
+    <ul class="flow">
+      <li><b>보호자</b>홈 → 방문 예약(달력·시간·주소 검색) → 예약 상세 → 실시간 영상</li>
+      <li><b>간호사</b>오늘 일정 → 영상 송출 → 방문 완료 처리</li>
+      <li><b>관리 화면</b>예약 목록 확인, 상태 변경(접수·확정·방문중·완료)</li>
+    </ul>
+    <p class="note">시연용 화면입니다. 이름·주소·연락처는 모두 가상의 예시이고, 로그인·예약 저장·영상은 실제 서버에 연결되지 않습니다. 새로 고치면 처음 상태로 돌아갑니다.</p>
+  </section>
+  <div class="phone"><div class="scr" id="scr">
+    <div class="stat"><span id="clk">9:41</span><span>LTE ▮▮▮</span></div>
+    <div class="body" id="body"></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="toast" id="toast"></div>
+  </div></div>
+</div>
+<script>
+{
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+cam:'<rect x="2" y="7" width="13" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/>',back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',band:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(45 12 12)"/>',
+bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M12 11v5M9.5 13.5h5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+note:'<path d="M4 6h12M4 11h9M4 16h6M14 19l6-6-2-2-6 6v2z"/>',fam:'<circle cx="8" cy="6" r="2.5"/><circle cx="16" cy="6" r="2.5"/><path d="M5 21v-8h6v8M13 21v-8h6v8"/>',check:'<path d="M5 12l5 5 9-10"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="#43a047" stroke="none"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="3"/>'};
+const ic=(n,s=22)=>`<svg class="ic" style="width:${s}px;height:${s}px" viewBox="0 0 24 24">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['일','월','화','수','목','금','토'];
+const PAT='홍길순',GUA='김보호',NUR='박간호',ADDR='부산 OO구 샘플로 12';
+const ST=['접수','확정','방문중','완료','취소'];
+let S={role:'guard',tab:'home',view:'home',sel:1,kind:'간호',day:27,time:'10:30',q:'',addr:'',pickedAddr:'',
+ res:[
+  {id:1,d:'2026-11-26',t:'11:30',k:'간호',p:PAT,g:GUA,a:ADDR,m:'거동 불편, 수액 처치',s:'방문중',chat:[{w:'n',x:'박간호 간호사님이 방문을 시작했습니다. 실시간 영상을 볼 수 있습니다.',t:'11:31'},{w:'n',x:'혈압 128/82 정상입니다. 수액 연결했어요.',t:'11:40'}]},
+  {id:2,d:'2026-11-28',t:'14:00',k:'진료',p:PAT,g:GUA,a:ADDR,m:'혈압약 처방 상담',s:'접수',chat:[]},
+  {id:3,d:'2026-12-02',t:'10:30',k:'간호',p:PAT,g:GUA,a:ADDR,m:'욕창 드레싱',s:'접수',chat:[]}]};
+const ADDRS=[{r:'경기도 OO시 예시대로2길 13',j:'[지번] 경기도 OO시 예시동 100-1',z:'18470'},{r:'경기도 OO시 예시대로2길 13-1',j:'[지번] 경기도 OO시 예시동 100-2',z:'18471'},{r:'부산 OO구 샘플로 12',j:'[지번] 부산 OO구 샘플동 45',z:'49300'}];
+const $=id=>document.getElementById(id);
+const md=d=>{const x=new Date(d+'T00:00');return{m:x.getMonth()+1,d:x.getDate(),w:DAYS[x.getDay()]}};
+const ampm=t=>{let[h,m]=t.split(':').map(Number);return(h<12?'오전 ':'오후 ')+((h%12)||12)+':'+String(m).padStart(2,'0')};
+const stc=s=>s==='방문중'?'st ing':s==='확정'||s==='완료'?'st ok':'st';
+const stl=s=>s==='방문중'?'방문 중':s==='접수'?'확인 대기':s==='확정'?'방문 확정':s==='완료'?'방문 완료':s;
+const cur=()=>S.res.find(r=>r.id===S.sel);
+const liveR=()=>S.res.find(r=>r.s==='방문중');
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+function go(v,extra){Object.assign(S,{view:v},extra||{});render();$('body').scrollTop=0}
+function upcoming(isN){const r=liveR()||S.res.filter(r=>r.s!=='완료'&&r.s!=='취소')[0];if(!r)return'<div class="card up"><div class="empty">다가오는 방문이 없습니다</div></div>';const x=md(r.d);
+ return`<div class="card up"><div class="row"><span class="lbl">다가오는 방문</span>${r.s==='방문중'?'<span class="live">LIVE</span>':''}</div>
+ <div class="big">${x.m}월 ${x.d}일 (${x.w})</div><div class="meta"><span>${ic('clock',16)} ${ampm(r.t)}</span><span>${ic('band',16)} ${r.k} 방문 · 환자 ${esc(r.p)}</span></div>
+ ${r.s==='방문중'?`<button class="btn red" data-go="video" data-id="${r.id}">${ic('cam')} ${isN?'영상 송출 화면 열기':'실시간 영상 보기'}</button>`:`<button class="btn teal" data-go="detail" data-id="${r.id}">예약 상세 보기</button>`}</div>`}
+function list(isN){const rs=[...S.res].filter(r=>!(r.s==='방문중')).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+ if(!rs.length)return'<div class="empty">예약 내역이 없습니다</div>';
+ return rs.map(r=>{const x=md(r.d);return`<button class="item" data-go="detail" data-id="${r.id}"><div class="dt">${x.m}월<b>${x.d}</b></div><div class="t"><b>${ampm(r.t)}</b><span class="tag">${r.k}</span><div>환자 ${esc(r.p)}${isN?' · 보호자 '+esc(r.g):''}</div><div>${esc(r.a)}</div></div><span class="${stc(r.s)}">${stl(r.s)}</span></button>`}).join('')}
+const V={
+ login(){return`<div class="login">${ic('shield',96)}<h2>우리 집으로 오는 간호·진료</h2><p>방문 예약부터 실시간 진료 영상까지</p>
+ <div class="sns"><button style="background:#fff;border:1px solid #ddd;color:#222" data-login="guard">Google로 계속하기</button><button style="background:#03c75a;color:#fff" data-login="guard">네이버로 계속하기</button><button style="background:#fee500;color:#191919" data-login="guard">카카오로 계속하기</button></div>
+ <div class="card" style="background:light-dark(#fff3e0,#2a2116);text-align:left"><b style="color:#e65100">테스트용 임시 로그인</b><div class="two" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
+ <button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px" data-login="guard">보호자</button><button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px" data-login="nurse">간호사</button><button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px" data-login="nurse">의사</button></div></div></div>`},
+ home(){const isN=S.role==='nurse';return`<div class="hero"><div><h2>${isN?NUR+' 간호사님':'안녕하세요, '+GUA+'님'}</h2><p>${isN?'오늘의 방문 일정을 확인하세요':'오늘도 건강한 하루 보내세요'}</p></div>${ic(isN?'bag':'clock',30)}</div>
+ <div class="pad">${upcoming(isN)}${isN?'':`<div class="two"><button class="svc" data-book="간호"><i>${ic('band')}</i><b>간호 방문</b><span>주사·드레싱·관찰</span></button><button class="svc" data-book="진료"><i>${ic('bag')}</i><b>의사 진료</b><span>진찰·처방 상담</span></button></div>`}
+ <div class="h3">${isN?'전체 일정':'예약 내역'}</div>${list(isN)}</div>`},
+ book(){const first=new Date(2026,10,1).getDay(),today=24;let c=DAYS.map((d,i)=>`<span style="color:${i==0?'#ef4444':i==6?'#2563eb':''}">${d}</span>`).join('')+'<i></i>'.repeat(first);
+  for(let d=1;d<=30;d++)c+=`<button data-day="${d}" ${d<today?'disabled':''} class="${d===S.day?'sel':''} ${d===today?'today':''}">${d}</button>`;
+  const am=['9:00','9:30','10:00','10:30','11:00','11:30'],pm=['12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
+  const tb=a=>a.map(t=>`<button data-time="${t}" class="${t===S.time?'sel':''}">${t.replace(/^1[3-8]/,h=>h-12)}</button>`).join('');
+  const hits=S.q.trim().length>1?ADDRS.filter(a=>(a.r+a.j).includes(S.q.trim())||S.q.trim().split(' ').some(w=>w.length>1&&a.r.includes(w))):[];
+  const w=DAYS[new Date(2026,10,S.day).getDay()];
+  return`<div class="top"><button data-tab="home" aria-label="뒤로">${ic('back')}</button>방문 예약</div><div class="pad" style="padding-top:0">
+  <div class="h3" style="margin-top:4px">어떤 방문이 필요하세요?</div><div class="seg"><button data-kind="간호" class="${S.kind==='간호'?'on':''}">간호 방문<small>간호사 방문</small></button><button data-kind="진료" class="${S.kind==='진료'?'on':''}">의사 진료<small>의사 방문</small></button></div>
+  <div class="h3">날짜 선택</div><div class="card"><div class="row" style="justify-content:center;font-weight:800;margin-bottom:8px">2026년 11월</div><div class="cal">${c}</div></div>
+  <div class="h3">시간 선택</div><div class="lbl">오전</div><div class="times" style="margin:6px 0 12px">${tb(am)}</div><div class="lbl">오후</div><div class="times" style="margin-top:6px">${tb(pm)}</div>
+  <div class="h3">환자 정보</div><input class="fld" id="fp" placeholder="환자 이름" value="${PAT}"><input class="fld" id="fc" placeholder="보호자 연락처" value="010-0000-0000" inputmode="tel">
+  <input class="fld" id="fa" placeholder="방문 주소 검색 (예: 예시대로2길 13)" value="${esc(S.pickedAddr||S.q)}">
+  ${hits.length&&!S.pickedAddr?`<div class="addr">${hits.map(a=>`<button data-addr="${esc(a.r)}"><b>${esc(a.r)}</b> <span class="tag">${a.z}</span><small>${esc(a.j)}</small></button>`).join('')}</div>`:''}
+  <textarea class="fld" id="fm" rows="2" placeholder="증상·요청사항 (선택)"></textarea></div>
+  <div class="sum"><p>${ic('cal',18)} 11월 ${S.day}일 (${w}) ${ampm(S.time)} · ${S.kind}</p><button class="btn teal" id="submit">${ic('check')} 예약 신청하기</button></div>`},
+ detail(){const r=cur(),x=md(r.d),isN=S.role==='nurse',si=ST.indexOf(r.s);
+  const st=['접수','방문 확정','방문 중','방문 완료'].map((l,i)=>`<div class="${i<si||r.s==='완료'?'d':i===si?'c':''}"><i>${i<si||r.s==='완료'?'✓':i===si?'●':''}</i>${l}</div>`).join('');
+  return`<div class="top"><button data-tab="home" aria-label="뒤로">${ic('back')}</button>예약 #${r.id}</div><div class="pad" style="padding-top:0">
+  <div class="card"><div class="row"><div><div class="big">${x.m}월 ${x.d}일 (${x.w})</div><div class="lbl">${ampm(r.t)} · ${r.k} 방문</div></div><span class="${stc(r.s)}">${stl(r.s)}</span></div><div class="steps">${st}</div></div>
+  ${r.s==='방문중'?`<div class="alert"><h4>● 지금 방문 진료 중이에요</h4><p>${isN?'보호자가 송출 화면을 보고 있어요':'의료진 카메라 화면을 실시간으로 볼 수 있어요'}</p><button class="btn red" data-go="video" data-id="${r.id}">${ic('cam')} ${isN?'영상 송출 화면 열기':'실시간 영상 보기'}</button>${isN?`<button class="btn line" id="done">${ic('check')} 방문 완료 처리</button>`:''}</div>`:''}
+  ${isN&&(r.s==='접수'||r.s==='확정')?`<button class="btn teal" id="start" style="margin-bottom:14px">${ic('cam')} 방문 시작 (영상 송출)</button>`:''}
+  <div class="card info"><div class="r"><i>${ic('user',20)}</i><div><small>환자</small>${esc(r.p)}</div></div><div class="r"><i>${ic('fam',20)}</i><div><small>보호자</small>${esc(r.g)}</div></div><div class="r"><i>${ic('pin',20)}</i><div><small>방문 주소</small>${esc(r.a)}</div></div><div class="r"><i>${ic('note',20)}</i><div><small>요청사항</small>${esc(r.m||'없음')}</div></div></div>
+  <div class="h3">상담 메시지</div><div class="card">${r.chat.length?r.chat.map(c=>{const me=(c.w==='n')===isN;return`<div class="msg ${me?'me':''}">${me?`<small>${c.t}</small>`:''}<div class="bb">${me?'':`<small style="display:block">${c.w==='n'?NUR+' 간호사':GUA+' 보호자'}</small>`}${esc(c.x)}</div>${me?'':`<small>${c.t}</small>`}</div>`}).join(''):'<div class="empty" style="padding:10px">아직 메시지가 없습니다</div>'}
+  <form class="send" id="chat"><input class="fld" id="cm" placeholder="메시지 입력" autocomplete="off"><button>보내기</button></form></div></div>`},
+ video(){const isN=S.role==='nurse',r=cur();return`<div class="vid"><div class="vh"><button data-go="detail" data-id="${r.id}" aria-label="뒤로" style="color:#fff;width:44px;height:44px;display:grid;place-items:center">${ic('back')}</button><span style="color:#ef4444">●</span>${isN?'송출 중':'실시간 방문 영상'} · 예약 #${r.id}<span style="margin-left:auto;font-size:13px;opacity:.8">${isN?'시청 1명':''}</span></div>
+  <canvas id="cv" width="640" height="400"></canvas><p style="text-align:center;font-size:12px;opacity:.6;margin:8px">시연용 그림 화면입니다. 실제 앱에서는 의료진 바디캠 영상이 나옵니다.</p>
+  <div class="ctl">${isN?'<button data-t="카메라를 전환했어요">카메라 전환</button><button data-t="마이크를 껐어요">마이크 끄기</button>':'<button data-t="소리를 켰어요">소리 켜기</button>'}</div></div>`},
+ me(){const isN=S.role==='nurse',n=isN?NUR:GUA;return`<div class="top" style="justify-content:center">내 정보</div><div class="pad"><div class="card prof"><div class="av">${n[0]}</div><div><div class="big" style="font-size:20px">${n}님</div><span class="tag" style="margin:0">${isN?'간호사':'보호자'}</span> <span class="lbl">카카오 로그인</span></div></div>
+  <div class="card menu"><button data-t="알림이 켜져 있어요">알림 설정 ${ic('chev',18)}</button><button data-t="개인정보 처리방침 화면(시연)">개인정보 처리방침 ${ic('chev',18)}</button><button data-login="login">로그아웃 ${ic('chev',18)}</button></div>
+  <p class="lbl" style="text-align:center">방문 진료 v0.1 (시연 버전)</p></div>`},
+ admin(){return`<div class="adm"><div class="row" style="margin-bottom:10px"><b style="font-size:16px"><span style="color:#22c55e">●</span> 방문 진료 관리 서버</b><span class="lbl">예약 ${S.res.length}건</span></div>
+  <div class="lbl" style="margin-bottom:6px">실시간 상담방 접속: ${liveR()?`video-${liveR().id} · ${NUR}(간호사), ${GUA}(보호자)`:'없음'}</div>
+  <div class="scroll"><table><thead><tr><th>#</th><th>방문 일시</th><th>구분</th><th>환자</th><th>메모</th><th>상태</th></tr></thead><tbody>
+  ${S.res.map(r=>`<tr><td>${r.id}</td><td style="white-space:nowrap">${r.d.slice(5)} ${r.t}</td><td>${r.k}</td><td>${esc(r.p)}</td><td>${esc(r.m)}</td><td><select data-st="${r.id}">${ST.map(s=>`<option ${s===r.s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+  <p class="lbl" style="margin-top:12px">여기서 상태를 바꾸면 보호자·간호사 화면에도 바로 반영됩니다. 실제 관리 프로그램은 PC에서 넓은 화면으로 운영합니다.</p></div>`}
+};
+let raf;
+function drawVid(){const c=$('cv');if(!c)return;const g=c.getContext('2d'),t0=performance.now();
+ const f=()=>{if(!document.body.contains(c))return;const t=(performance.now()-t0)/1000,W=640,H=400,sw=Math.sin(t*1.3)*14,sy=Math.cos(t*2.1)*5;
+  g.fillStyle='#d9cbb4';g.fillRect(0,0,W,H);g.fillStyle='#c4b297';g.fillRect(0,250+sy,W,150);
+  g.fillStyle='#f3efe6';g.fillRect(70+sw,40+sy,170,110);g.strokeStyle='#a08a6a';g.lineWidth=6;g.strokeRect(70+sw,40+sy,170,110);
+  g.fillStyle='#e9e4f5';g.beginPath();g.roundRect(170+sw,190+sy,360,110,18);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(190+sw,170+sy,110,60,20);g.fill();
+  g.strokeStyle='#888';g.lineWidth=4;g.beginPath();g.moveTo(520+sw,40+sy);g.lineTo(520+sw,250+sy);g.stroke();g.fillStyle='#dff3ff';g.beginPath();g.roundRect(495+sw,50+sy,50,70,10);g.fill();
+  g.strokeStyle='#7aa';g.lineWidth=2;g.beginPath();g.moveTo(520+sw,120+sy);g.quadraticCurveTo(470+sw,190+sy,430+sw,215+sy);g.stroke();
+  g.fillStyle='#f2c9a0';g.beginPath();g.ellipse(330+sw*1.6,370+sy*2,90,50,-0.3,0,7);g.fill();g.fillStyle='#4aa3df';g.fillRect(230+sw*1.6,360+sy*2,60,60);
+  const s=Math.floor(t),hh=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');g.fillStyle='rgba(0,0,0,.45)';g.fillRect(10,10,190,30);
+  g.fillStyle=(s%2)?'#ef4444':'#fff';g.beginPath();g.arc(26,25,6,0,7);g.fill();g.fillStyle='#fff';g.font='bold 16px sans-serif';g.fillText('REC  00:'+hh+':'+ss,40,31);
+  g.font='14px sans-serif';g.fillText('바디캠 · 예시 화면',W-150,H-14);raf=requestAnimationFrame(f)};cancelAnimationFrame(raf);f()}
+function render(){document.querySelectorAll('.roles button').forEach(b=>b.classList.toggle('on',b.dataset.role===(S.view==='login'?'login':S.role)));
+ $('body').innerHTML=V[S.view]();const n=$('nav');
+ if(S.view==='login'||S.view==='video'){n.style.display='none'}else if(S.role==='admin'){n.style.display='none'}else{n.style.display='';
+  const tabs=S.role==='nurse'?[['home','홈','home'],['me','내 정보','user']]:[['home','홈','home'],['book','방문 예약','cal'],['me','내 정보','user']];
+  n.innerHTML=tabs.map(([k,l,i])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}"><i>${ic(i)}</i>${l}</button>`).join('')}
+ $('scr').querySelector('.stat').style.cssText=S.view==='video'?'background:#000;color:#fff':'';
+ if(S.view==='video')drawVid()}
+$('scr').addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
+ if(d.tab){S.tab=d.tab;go(d.tab)}
+ else if(d.go){go(d.go,{sel:+d.id})}
+ else if(d.book){S.tab='book';go('book',{kind:d.book})}
+ else if(d.kind){S.kind=d.kind;keep()}
+ else if(d.day){S.day=+d.day;keep()}
+ else if(d.time){S.time=d.time;keep()}
+ else if(d.addr){S.pickedAddr=d.addr;S.q=d.addr;keep()}
+ else if(d.login){if(d.login==='login')go('login');else{S.role=d.login;S.tab='home';go('home');toast(d.login==='nurse'?'간호사로 로그인했어요':'보호자로 로그인했어요')}}
+ else if(d.t)toast(d.t);
+ else if(b.id==='submit'){const p=$('fp').value.trim(),a=(S.pickedAddr||$('fa').value).trim();if(!p||!a){toast(!p?'환자 이름을 입력해 주세요':'방문 주소를 입력해 주세요');return}
+  const id=Math.max(...S.res.map(r=>r.id))+1;S.res.push({id,d:'2026-11-'+String(S.day).padStart(2,'0'),t:S.time.padStart(5,'0'),k:S.kind,p,g:GUA,a,m:$('fm').value.trim(),s:'접수',chat:[]});
+  S.pickedAddr='';S.q='';S.tab='home';go('detail',{sel:id});toast('예약을 신청했어요')}
+ else if(b.id==='done'){cur().s='완료';cur().chat.push({w:'n',x:'방문을 마쳤습니다. 수고하셨습니다.',t:'12:20'});render();toast('방문 완료로 바꿨어요')}
+ else if(b.id==='start'){const r=cur();S.res.forEach(x=>{if(x.s==='방문중')x.s='완료'});r.s='방문중';r.chat.push({w:'n',x:NUR+' 간호사님이 방문을 시작했습니다. 실시간 영상을 볼 수 있습니다.',t:'10:31'});go('video')}
+});
+function keep(){const y=$('body').scrollTop,m=$('fm')?.value;render();$('body').scrollTop=y;if(m&&$('fm'))$('fm').value=m}
+$('scr').addEventListener('input',e=>{if(e.target.id==='fa'){S.q=e.target.value;S.pickedAddr='';const pos=e.target.selectionStart;keep();const f=$('fa');f.focus();f.setSelectionRange(pos,pos)}});
+$('scr').addEventListener('change',e=>{const id=e.target.dataset.st;if(id){S.res.find(r=>r.id==id).s=e.target.value;if(e.target.value==='방문중')S.res.forEach(r=>{if(r.id!=id&&r.s==='방문중')r.s='확정'});render();toast('상태를 바꿨어요')}});
+$('scr').addEventListener('submit',e=>{e.preventDefault();const v=$('cm').value.trim();if(!v)return;const n=new Date();cur().chat.push({w:S.role==='nurse'?'n':'g',x:v,t:n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')});render();const b=$('body');b.scrollTop=b.scrollHeight;$('cm').focus()});
+document.querySelector('.roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.role;
+ if(r==='login')go('login');else{S.role=r;S.tab='home';go(r==='admin'?'admin':'home')}});
+const tick=()=>{const n=new Date();$('clk').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')};tick();setInterval(tick,30000);
+render();
+}
+</script>
+</body>
+</html>
