@@ -20,16 +20,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start}
-.side h1{font-size:clamp(32px,4vw,46px);line-height:1.08;margin:0 0 14px;text-wrap:balance}
-.side p{color:var(--mut);margin:0 0 18px;max-width:52ch}
-.roles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
-.roles button{padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;min-height:44px}
-.roles button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.note{font-size:14px;color:var(--mut);border-left:3px solid var(--teal);padding:4px 0 4px 12px}
-.flow{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:8px}
-.flow li{display:flex;gap:10px;font-size:15px}.flow b{color:var(--teal);flex:none;width:5.5em}
-.phone{width:400px;height:820px;border-radius:52px;background:#0c0f12;padding:12px;box-shadow:0 30px 60px -20px rgba(10,40,35,.45),inset 0 0 0 2px #2b3036;position:sticky;top:20px}
+.wrap{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.phone{width:400px;height:820px;border-radius:52px;background:#0c0f12;padding:12px;box-shadow:0 30px 60px -20px rgba(10,40,35,.45),inset 0 0 0 2px #2b3036;}
 .scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--app);display:flex;flex-direction:column}
 .stat{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:700}
 .body{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
@@ -123,28 +115,12 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;strok
 .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#17202a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .empty{text-align:center;color:var(--mut);padding:30px 0;font-size:14px}
-@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:24px}.phone{margin:0 auto;position:static}}
-@media(max-width:600px){.wrap{padding:0}.side{padding:20px 16px 0}.phone{width:100%;height:calc(100svh - 10px);border-radius:0;padding:0;box-shadow:none;background:none}.scr{border-radius:0}.stat{display:none}.flow{display:none}}
+@media(max-height:860px) and (min-width:601px){.phone{height:calc(100svh - 48px)}}
+@media(max-width:600px){body{background:var(--app)}.wrap{padding:0;display:block}.phone{width:100%;height:100svh;border-radius:0;padding:0;box-shadow:none;background:none}.scr{border-radius:0}.stat{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <section class="side">
-    <h1>집으로 오는 간호·진료, 손안에서 미리 보기</h1>
-    <p>보호자는 방문을 예약하고, 진료가 시작되면 의료진의 카메라 화면을 실시간으로 봅니다. 의료진은 일정을 확인하고 영상을 송출합니다. 휴대폰 화면을 직접 눌러 보세요.</p>
-    <div class="roles" role="group" aria-label="역할 선택">
-      <button data-role="login">로그인 화면</button>
-      <button data-role="guard" class="on">보호자</button>
-      <button data-role="nurse">간호사</button>
-      <button data-role="admin">관리 화면</button>
-    </div>
-    <ul class="flow">
-      <li><b>보호자</b>홈 → 방문 예약(달력·시간·주소 검색) → 예약 상세 → 실시간 영상</li>
-      <li><b>간호사</b>오늘 일정 → 영상 송출 → 방문 완료 처리</li>
-      <li><b>관리 화면</b>예약 목록 확인, 상태 변경(접수·확정·방문중·완료)</li>
-    </ul>
-    <p class="note">시연용 화면입니다. 이름·주소·연락처는 모두 가상의 예시이고, 로그인·예약 저장·영상은 실제 서버에 연결되지 않습니다. 새로 고치면 처음 상태로 돌아갑니다.</p>
-  </section>
   <div class="phone"><div class="scr" id="scr">
     <div class="stat"><span id="clk">9:41</span><span>LTE ▮▮▮</span></div>
     <div class="body" id="body"></div>
@@ -161,9 +137,9 @@ note:'<path d="M4 6h12M4 11h9M4 16h6M14 19l6-6-2-2-6 6v2z"/>',fam:'<circle cx="8
 const ic=(n,s=22)=>`<svg class="ic" style="width:${s}px;height:${s}px" viewBox="0 0 24 24">${I[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['일','월','화','수','목','금','토'];
-const PAT='홍길순',GUA='김보호',NUR='박간호',ADDR='부산 OO구 샘플로 12';
+const PAT='홍길순',GUA='김보호',NUR='박간호',DOC='이의사',ADDR='부산 OO구 샘플로 12';const SN=()=>S.staff==='doctor'?DOC:NUR,ST_T=()=>S.staff==='doctor'?'의사':'간호사',ST_H=()=>S.staff==='doctor'?DOC+' 선생님':NUR+' 간호사님';
 const ST=['접수','확정','방문중','완료','취소'];
-let S={role:'guard',tab:'home',view:'home',sel:1,kind:'간호',day:27,time:'10:30',q:'',addr:'',pickedAddr:'',
+let S={role:'guard',staff:'nurse',tab:'home',view:'login',sel:1,kind:'간호',day:27,time:'10:30',q:'',addr:'',pickedAddr:'',
  res:[
   {id:1,d:'2026-11-26',t:'11:30',k:'간호',p:PAT,g:GUA,a:ADDR,m:'거동 불편, 수액 처치',s:'방문중',chat:[{w:'n',x:'박간호 간호사님이 방문을 시작했습니다. 실시간 영상을 볼 수 있습니다.',t:'11:31'},{w:'n',x:'혈압 128/82 정상입니다. 수액 연결했어요.',t:'11:40'}]},
   {id:2,d:'2026-11-28',t:'14:00',k:'진료',p:PAT,g:GUA,a:ADDR,m:'혈압약 처방 상담',s:'접수',chat:[]},
@@ -188,9 +164,9 @@ function list(isN){const rs=[...S.res].filter(r=>!(r.s==='방문중')).sort((a,b
 const V={
  login(){return`<div class="login">${ic('shield',96)}<h2>우리 집으로 오는 간호·진료</h2><p>방문 예약부터 실시간 진료 영상까지</p>
  <div class="sns"><button style="background:#fff;border:1px solid #ddd;color:#222" data-login="guard">Google로 계속하기</button><button style="background:#03c75a;color:#fff" data-login="guard">네이버로 계속하기</button><button style="background:#fee500;color:#191919" data-login="guard">카카오로 계속하기</button></div>
- <div class="card" style="background:light-dark(#fff3e0,#2a2116);text-align:left"><b style="color:#e65100">테스트용 임시 로그인</b><div class="two" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
- <button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px" data-login="guard">보호자</button><button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px" data-login="nurse">간호사</button><button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px" data-login="nurse">의사</button></div></div></div>`},
- home(){const isN=S.role==='nurse';return`<div class="hero"><div><h2>${isN?NUR+' 간호사님':'안녕하세요, '+GUA+'님'}</h2><p>${isN?'오늘의 방문 일정을 확인하세요':'오늘도 건강한 하루 보내세요'}</p></div>${ic(isN?'bag':'clock',30)}</div>
+ <div class="card" style="background:light-dark(#fff3e0,#2a2116);text-align:left"><b style="color:#e65100">테스트용 임시 로그인</b><div class="two" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">
+ <button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px;font-size:15px" data-login="guard">보호자</button><button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px;font-size:15px" data-login="nurse">간호사</button><button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px" data-login="doctor">의사</button><button class="btn" style="background:#ffe0b2;color:#e65100;min-height:44px;font-size:15px" data-login="admin">관리자</button></div></div></div>`},
+ home(){const isN=S.role==='nurse';return`<div class="hero"><div><h2>${isN?ST_H():'안녕하세요, '+GUA+'님'}</h2><p>${isN?'오늘의 방문 일정을 확인하세요':'오늘도 건강한 하루 보내세요'}</p></div>${ic(isN?'bag':'clock',30)}</div>
  <div class="pad">${upcoming(isN)}${isN?'':`<div class="two"><button class="svc" data-book="간호"><i>${ic('band')}</i><b>간호 방문</b><span>주사·드레싱·관찰</span></button><button class="svc" data-book="진료"><i>${ic('bag')}</i><b>의사 진료</b><span>진찰·처방 상담</span></button></div>`}
  <div class="h3">${isN?'전체 일정':'예약 내역'}</div>${list(isN)}</div>`},
  book(){const first=new Date(2026,10,1).getDay(),today=24;let c=DAYS.map((d,i)=>`<span style="color:${i==0?'#ef4444':i==6?'#2563eb':''}">${d}</span>`).join('')+'<i></i>'.repeat(first);
@@ -218,16 +194,15 @@ const V={
   <div class="h3">상담 메시지</div><div class="card">${r.chat.length?r.chat.map(c=>{const me=(c.w==='n')===isN;return`<div class="msg ${me?'me':''}">${me?`<small>${c.t}</small>`:''}<div class="bb">${me?'':`<small style="display:block">${c.w==='n'?NUR+' 간호사':GUA+' 보호자'}</small>`}${esc(c.x)}</div>${me?'':`<small>${c.t}</small>`}</div>`}).join(''):'<div class="empty" style="padding:10px">아직 메시지가 없습니다</div>'}
   <form class="send" id="chat"><input class="fld" id="cm" placeholder="메시지 입력" autocomplete="off"><button>보내기</button></form></div></div>`},
  video(){const isN=S.role==='nurse',r=cur();return`<div class="vid"><div class="vh"><button data-go="detail" data-id="${r.id}" aria-label="뒤로" style="color:#fff;width:44px;height:44px;display:grid;place-items:center">${ic('back')}</button><span style="color:#ef4444">●</span>${isN?'송출 중':'실시간 방문 영상'} · 예약 #${r.id}<span style="margin-left:auto;font-size:13px;opacity:.8">${isN?'시청 1명':''}</span></div>
-  <canvas id="cv" width="640" height="400"></canvas><p style="text-align:center;font-size:12px;opacity:.6;margin:8px">시연용 그림 화면입니다. 실제 앱에서는 의료진 바디캠 영상이 나옵니다.</p>
+  <canvas id="cv" width="640" height="400"></canvas>
   <div class="ctl">${isN?'<button data-t="카메라를 전환했어요">카메라 전환</button><button data-t="마이크를 껐어요">마이크 끄기</button>':'<button data-t="소리를 켰어요">소리 켜기</button>'}</div></div>`},
- me(){const isN=S.role==='nurse',n=isN?NUR:GUA;return`<div class="top" style="justify-content:center">내 정보</div><div class="pad"><div class="card prof"><div class="av">${n[0]}</div><div><div class="big" style="font-size:20px">${n}님</div><span class="tag" style="margin:0">${isN?'간호사':'보호자'}</span> <span class="lbl">카카오 로그인</span></div></div>
-  <div class="card menu"><button data-t="알림이 켜져 있어요">알림 설정 ${ic('chev',18)}</button><button data-t="개인정보 처리방침 화면(시연)">개인정보 처리방침 ${ic('chev',18)}</button><button data-login="login">로그아웃 ${ic('chev',18)}</button></div>
-  <p class="lbl" style="text-align:center">방문 진료 v0.1 (시연 버전)</p></div>`},
- admin(){return`<div class="adm"><div class="row" style="margin-bottom:10px"><b style="font-size:16px"><span style="color:#22c55e">●</span> 방문 진료 관리 서버</b><span class="lbl">예약 ${S.res.length}건</span></div>
+ me(){const isN=S.role==='nurse',n=isN?SN():GUA;return`<div class="top" style="justify-content:center">내 정보</div><div class="pad"><div class="card prof"><div class="av">${n[0]}</div><div><div class="big" style="font-size:20px">${n}님</div><span class="tag" style="margin:0">${isN?ST_T():'보호자'}</span> <span class="lbl">${isN?'직원 계정':'카카오 로그인'}</span></div></div>
+  <div class="card menu"><button data-t="알림이 켜져 있어요">알림 설정 ${ic('chev',18)}</button><button data-t="준비 중이에요">개인정보 처리방침 ${ic('chev',18)}</button><button data-login="login">로그아웃 ${ic('chev',18)}</button></div>
+  <p class="lbl" style="text-align:center">방문 진료 v0.1</p></div>`},
+ admin(){return`<div class="adm"><div class="row" style="margin-bottom:10px"><b style="font-size:16px"><span style="color:#22c55e">●</span> 방문 진료 관리 서버</b><button class="lbl" data-login="login" style="min-height:36px">로그아웃</button></div><div class="lbl" style="margin-bottom:4px">예약 ${S.res.length}건</div>
   <div class="lbl" style="margin-bottom:6px">실시간 상담방 접속: ${liveR()?`video-${liveR().id} · ${NUR}(간호사), ${GUA}(보호자)`:'없음'}</div>
   <div class="scroll"><table><thead><tr><th>#</th><th>방문 일시</th><th>구분</th><th>환자</th><th>메모</th><th>상태</th></tr></thead><tbody>
-  ${S.res.map(r=>`<tr><td>${r.id}</td><td style="white-space:nowrap">${r.d.slice(5)} ${r.t}</td><td>${r.k}</td><td>${esc(r.p)}</td><td>${esc(r.m)}</td><td><select data-st="${r.id}">${ST.map(s=>`<option ${s===r.s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
-  <p class="lbl" style="margin-top:12px">여기서 상태를 바꾸면 보호자·간호사 화면에도 바로 반영됩니다. 실제 관리 프로그램은 PC에서 넓은 화면으로 운영합니다.</p></div>`}
+  ${S.res.map(r=>`<tr><td>${r.id}</td><td style="white-space:nowrap">${r.d.slice(5)} ${r.t}</td><td>${r.k}</td><td>${esc(r.p)}</td><td>${esc(r.m)}</td><td><select data-st="${r.id}">${ST.map(s=>`<option ${s===r.s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div></div>`}
 };
 let raf;
 function drawVid(){const c=$('cv');if(!c)return;const g=c.getContext('2d'),t0=performance.now();
@@ -240,9 +215,8 @@ function drawVid(){const c=$('cv');if(!c)return;const g=c.getContext('2d'),t0=pe
   g.fillStyle='#f2c9a0';g.beginPath();g.ellipse(330+sw*1.6,370+sy*2,90,50,-0.3,0,7);g.fill();g.fillStyle='#4aa3df';g.fillRect(230+sw*1.6,360+sy*2,60,60);
   const s=Math.floor(t),hh=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');g.fillStyle='rgba(0,0,0,.45)';g.fillRect(10,10,190,30);
   g.fillStyle=(s%2)?'#ef4444':'#fff';g.beginPath();g.arc(26,25,6,0,7);g.fill();g.fillStyle='#fff';g.font='bold 16px sans-serif';g.fillText('REC  00:'+hh+':'+ss,40,31);
-  g.font='14px sans-serif';g.fillText('바디캠 · 예시 화면',W-150,H-14);raf=requestAnimationFrame(f)};cancelAnimationFrame(raf);f()}
-function render(){document.querySelectorAll('.roles button').forEach(b=>b.classList.toggle('on',b.dataset.role===(S.view==='login'?'login':S.role)));
- $('body').innerHTML=V[S.view]();const n=$('nav');
+  g.font='14px sans-serif';g.fillText('BODY CAM',W-100,H-14);raf=requestAnimationFrame(f)};cancelAnimationFrame(raf);f()}
+function render(){$('body').innerHTML=V[S.view]();const n=$('nav');
  if(S.view==='login'||S.view==='video'){n.style.display='none'}else if(S.role==='admin'){n.style.display='none'}else{n.style.display='';
   const tabs=S.role==='nurse'?[['home','홈','home'],['me','내 정보','user']]:[['home','홈','home'],['book','방문 예약','cal'],['me','내 정보','user']];
   n.innerHTML=tabs.map(([k,l,i])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}"><i>${ic(i)}</i>${l}</button>`).join('')}
@@ -256,20 +230,18 @@ $('scr').addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  else if(d.day){S.day=+d.day;keep()}
  else if(d.time){S.time=d.time;keep()}
  else if(d.addr){S.pickedAddr=d.addr;S.q=d.addr;keep()}
- else if(d.login){if(d.login==='login')go('login');else{S.role=d.login;S.tab='home';go('home');toast(d.login==='nurse'?'간호사로 로그인했어요':'보호자로 로그인했어요')}}
+ else if(d.login){if(d.login==='login')go('login');else if(d.login==='admin'){S.role='admin';go('admin')}else{S.staff=d.login==='doctor'?'doctor':'nurse';S.role=d.login==='guard'?'guard':'nurse';S.tab='home';go('home');toast((S.role==='guard'?'보호자':ST_T())+'로 로그인했어요')}}
  else if(d.t)toast(d.t);
  else if(b.id==='submit'){const p=$('fp').value.trim(),a=(S.pickedAddr||$('fa').value).trim();if(!p||!a){toast(!p?'환자 이름을 입력해 주세요':'방문 주소를 입력해 주세요');return}
   const id=Math.max(...S.res.map(r=>r.id))+1;S.res.push({id,d:'2026-11-'+String(S.day).padStart(2,'0'),t:S.time.padStart(5,'0'),k:S.kind,p,g:GUA,a,m:$('fm').value.trim(),s:'접수',chat:[]});
   S.pickedAddr='';S.q='';S.tab='home';go('detail',{sel:id});toast('예약을 신청했어요')}
  else if(b.id==='done'){cur().s='완료';cur().chat.push({w:'n',x:'방문을 마쳤습니다. 수고하셨습니다.',t:'12:20'});render();toast('방문 완료로 바꿨어요')}
- else if(b.id==='start'){const r=cur();S.res.forEach(x=>{if(x.s==='방문중')x.s='완료'});r.s='방문중';r.chat.push({w:'n',x:NUR+' 간호사님이 방문을 시작했습니다. 실시간 영상을 볼 수 있습니다.',t:'10:31'});go('video')}
+ else if(b.id==='start'){const r=cur();S.res.forEach(x=>{if(x.s==='방문중')x.s='완료'});r.s='방문중';r.chat.push({w:'n',x:ST_H()+'이 방문을 시작했습니다. 실시간 영상을 볼 수 있습니다.',t:'10:31'});go('video')}
 });
 function keep(){const y=$('body').scrollTop,m=$('fm')?.value;render();$('body').scrollTop=y;if(m&&$('fm'))$('fm').value=m}
 $('scr').addEventListener('input',e=>{if(e.target.id==='fa'){S.q=e.target.value;S.pickedAddr='';const pos=e.target.selectionStart;keep();const f=$('fa');f.focus();f.setSelectionRange(pos,pos)}});
 $('scr').addEventListener('change',e=>{const id=e.target.dataset.st;if(id){S.res.find(r=>r.id==id).s=e.target.value;if(e.target.value==='방문중')S.res.forEach(r=>{if(r.id!=id&&r.s==='방문중')r.s='확정'});render();toast('상태를 바꿨어요')}});
 $('scr').addEventListener('submit',e=>{e.preventDefault();const v=$('cm').value.trim();if(!v)return;const n=new Date();cur().chat.push({w:S.role==='nurse'?'n':'g',x:v,t:n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')});render();const b=$('body');b.scrollTop=b.scrollHeight;$('cm').focus()});
-document.querySelector('.roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.role;
- if(r==='login')go('login');else{S.role=r;S.tab='home';go(r==='admin'?'admin':'home')}});
 const tick=()=>{const n=new Date();$('clk').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')};tick();setInterval(tick,30000);
 render();
 }
